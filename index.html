@@ -4,163 +4,56 @@
 <meta charset="UTF-8">
 <title>漫画原稿 タスク進捗ボード</title>
 <style>
-  body {
-    font-family: "Meiryo", sans-serif;
-    background-color: #18181c;
-    color: #f0f0f0;
-    margin: 0;
-    padding: 20px;
-  }
-  .top-bar {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    background: #24242b;
-    padding: 15px 20px;
-    border-radius: 10px;
-    margin-bottom: 20px;
-    gap: 15px;
-  }
-  .controls {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-  }
-  input[type="number"] {
-    width: 65px;
-    padding: 6px;
-    border-radius: 5px;
-    border: 1px solid #444;
-    background: #18181c;
-    color: #fff;
-    font-size: 15px;
-  }
-  button {
-    padding: 7px 14px;
-    border-radius: 6px;
-    border: none;
-    background: #4f8ef7;
-    color: white;
-    font-weight: bold;
-    cursor: pointer;
-  }
-  button:hover {
-    background: #3a75d8;
-  }
-  .summary {
-    font-size: 15px;
-    font-weight: bold;
-  }
-  .summary span {
-    color: #2ecc71;
-    font-size: 21px;
-  }
+  body { font-family: "Meiryo", sans-serif; background-color: #18181c; color: #f0f0f0; margin: 0; padding: 20px; }
+  .top-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; background: #24242b; padding: 15px 20px; border-radius: 10px; margin-bottom: 20px; gap: 15px; }
+  .controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  input[type="number"] { width: 65px; padding: 6px; border-radius: 5px; border: 1px solid #444; background: #18181c; color: #fff; font-size: 15px; }
+  button { padding: 7px 14px; border-radius: 6px; border: none; background: #4f8ef7; color: white; font-weight: bold; cursor: pointer; transition: background 0.15s; }
+  button:hover { background: #3a75d8; }
+  
+  /* 全リセットボタン用スタイル */
+  .reset-all-btn { background: #c0392b; margin-left: 8px; }
+  .reset-all-btn:hover { background: #a93226; }
+
+  .summary { font-size: 15px; font-weight: bold; }
+  .summary span { color: #2ecc71; font-size: 21px; }
+
   /* ページ一覧グリッド */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
-    gap: 14px;
-  }
-  .page-card {
-    background: #24242b;
-    border-radius: 8px;
-    padding: 12px;
-    border: 2px solid transparent;
-    transition: border-color 0.2s;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .page-card.completed {
-    border-color: #2ecc71;
-    background: #222b26;
-  }
-  .card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    border-bottom: 1px solid #333;
-    padding-bottom: 6px;
-  }
-  .page-num {
-    font-size: 15px;
-    font-weight: bold;
-    color: #fff;
-  }
-  .page-progress {
-    font-size: 12px;
-    color: #aaa;
-  }
-  .page-card.completed .page-progress {
-    color: #2ecc71;
-    font-weight: bold;
-  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+  .page-card { background: #24242b; border-radius: 8px; padding: 12px; border: 2px solid transparent; transition: border-color 0.2s; display: flex; flex-direction: column; gap: 8px; }
+  .page-card.completed { border-color: #2ecc71; background: #222b26; }
+  
+  /* 表紙モード用の装飾 */
+  .page-card.cover-mode { border-color: #9b59b6; background: #28222e; }
+  .page-card.cover-mode.completed { border-color: #2ecc71; background: #222b26; }
+  .page-card.cover-mode .page-num { color: #d291ff; }
+  .page-card.cover-mode .mini-bar-fill { background: #a55eea; }
+  .page-card.cover-mode.completed .mini-bar-fill { background: #2ecc71; }
+  
+  .cover-toggle-btn { padding: 2px 6px; font-size: 11px; border-radius: 4px; background: #3a3a46; color: #ccc; border: 1px solid #555; cursor: pointer; margin-left: 6px; }
+  .cover-toggle-btn.active { background: #8e44ad; color: #fff; border-color: #b06ab3; }
+
+  .card-header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #333; padding-bottom: 6px; }
+  .header-left { display: flex; align-items: center; }
+  .page-num { font-size: 15px; font-weight: bold; color: #fff; }
+  .page-progress { font-size: 12px; color: #aaa; }
+  .page-card.completed .page-progress { color: #2ecc71; font-weight: bold; }
+
   /* ページ内プログレスバー */
-  .mini-bar-bg {
-    width: 100%;
-    height: 6px;
-    background: #18181c;
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .mini-bar-fill {
-    height: 100%;
-    background: #4f8ef7;
-    transition: width 0.2s, background-color 0.2s;
-  }
-  .page-card.completed .mini-bar-fill {
-    background: #2ecc71;
-  }
+  .mini-bar-bg { width: 100%; height: 6px; background: #18181c; border-radius: 3px; overflow: hidden; }
+  .mini-bar-fill { height: 100%; background: #4f8ef7; transition: width 0.2s, background-color 0.2s; }
+  .page-card.completed .mini-bar-fill { background: #2ecc71; }
+
   /* タスクリスト */
-  .task-list {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin-top: 2px;
-  }
-  .task-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    padding: 5px 8px;
-    border-radius: 5px;
-    background: #18181c;
-    cursor: pointer;
-    user-select: none;
-    transition: background 0.15s;
-  }
-  .task-item:hover {
-    background: #2c2c35;
-  }
-  .task-item input[type="checkbox"] {
-    width: 15px;
-    height: 15px;
-    cursor: pointer;
-    margin: 0;
-  }
-  .task-item.done span {
-    text-decoration: line-through;
-    color: #777;
-  }
-  .color-tag {
-    width: 4px;
-    height: 14px;
-    border-radius: 2px;
-  }
-  .all-btn {
-    margin-top: 4px;
-    padding: 4px;
-    font-size: 11px;
-    background: #33333d;
-    color: #ccc;
-    border-radius: 4px;
-  }
-  .all-btn:hover {
-    background: #444452;
-    color: #fff;
-  }
+  .task-list { display: flex; flex-direction: column; gap: 5px; margin-top: 2px; }
+  .task-item { display: flex; align-items: center; gap: 8px; font-size: 13px; padding: 5px 8px; border-radius: 5px; background: #18181c; cursor: pointer; user-select: none; transition: background 0.15s; }
+  .task-item:hover { background: #2c2c35; }
+  .task-item input[type="checkbox"] { width: 15px; height: 15px; cursor: pointer; margin: 0; }
+  .task-item.done span { text-decoration: line-through; color: #777; }
+  .color-tag { width: 4px; height: 14px; border-radius: 2px; }
+
+  .all-btn { margin-top: 4px; padding: 4px; font-size: 11px; background: #33333d; color: #ccc; border-radius: 4px; }
+  .all-btn:hover { background: #444452; color: #fff; }
 </style>
 </head>
 <body>
@@ -170,126 +63,185 @@
     <span>総ページ数：</span>
     <input type="number" id="pageCountInput" value="16" min="1" max="200">
     <button onclick="setPageCount()">ページ数を反映</button>
+    <button class="reset-all-btn" onclick="resetAllProgress()">全進捗リセット</button>
   </div>
   <div class="summary">
-    完了ページ：<span id="doneCount">0</span> / <span id="totalCount">16</span> P
-    （全体タスク進捗 <span id="totalPercent">0</span>%）
+    完了ページ：<span id="doneCount">0</span> / <span id="totalCount">16</span> P（全体タスク進捗 <span id="totalPercent">0</span>%）
   </div>
 </div>
 
-<!-- ページごとのタスクカード -->
 <div class="grid" id="pageGrid"></div>
 
 <script>
-// ★ここでタスク（工程）の名前と色を設定できます★
-const TASKS = [
-  { name: "ネーム", color: "#3498db" },
-  { name: "コマ割り", color: "#9b59b6" },
-  { name: "下描き", color: "#e67e22" },
-  { name: "ペン入れ", color: "#e74c3c" },
-  { name: "トーン・仕上げ", color: "#2ecc71" },
-  { name: "セリフ・テキスト", color: "#1abc9c" },
-  { name: "描き文字・効果音", color: "#f1c40f" }
-];
+  // 通常漫画ページのタスク
+  const MANGA_TASKS = [
+    { name: "ネーム", color: "#3498db" },
+    { name: "コマ割り", color: "#9b59b6" },
+    { name: "下描き", color: "#e67e22" },
+    { name: "ペン入れ", color: "#e74c3c" },
+    { name: "トーン・仕上げ", color: "#2ecc71" },
+    { name: "セリフ・テキスト", color: "#1abc9c" },
+    { name: "描き文字・効果音", color: "#f1c40f" }
+  ];
 
-// 各ページごとのチェック状態配列
-let pages = JSON.parse(localStorage.getItem("mangaTaskPages"));
-if (!Array.isArray(pages) || (pages.length > 0 && !Array.isArray(pages[0]))) {
-  pages = Array.from({ length: 16 }, () => new Array(TASKS.length).fill(false));
-}
+  // カラー表紙用のタスク
+  const COVER_TASKS = [
+    { name: "ラフ・構図", color: "#3498db" },
+    { name: "線画", color: "#e74c3c" },
+    { name: "下塗り・パーツ分け", color: "#e67e22" },
+    { name: "着彩・影", color: "#9b59b6" },
+    { name: "背景・効果", color: "#2ecc71" },
+    { name: "ロゴ・タイトル配置", color: "#f1c40f" }
+  ];
 
-function save() {
-  localStorage.setItem("mangaTaskPages", JSON.stringify(pages));
-}
-
-function setPageCount() {
-  const count = parseInt(document.getElementById("pageCountInput").value, 10);
-  if (isNaN(count) || count < 1) return;
-  if (count > pages.length) {
-    const extra = Array.from({ length: count - pages.length }, () => new Array(TASKS.length).fill(false));
-    pages = pages.concat(extra);
-  } else {
-    pages = pages.slice(0, count);
+  // データ読み込み
+  let pages = JSON.parse(localStorage.getItem("mangaTaskPages"));
+  if (!Array.isArray(pages) || pages.length === 0) {
+    pages = Array.from({ length: 16 }, (_, i) => ({
+      isCover: i === 0,
+      tasks: new Array(i === 0 ? COVER_TASKS.length : MANGA_TASKS.length).fill(false)
+    }));
+  } else if (Array.isArray(pages[0])) {
+    pages = pages.map((taskArr) => ({
+      isCover: false,
+      tasks: taskArr
+    }));
   }
-  save();
-  render();
-}
 
-function toggleTask(pageIdx, taskIdx) {
-  pages[pageIdx][taskIdx] = !pages[pageIdx][taskIdx];
-  save();
-  render();
-}
+  function save() {
+    localStorage.setItem("mangaTaskPages", JSON.stringify(pages));
+  }
 
-function toggleAllTasks(pageIdx) {
-  const allDone = pages[pageIdx].every(Boolean);
-  pages[pageIdx] = new Array(TASKS.length).fill(!allDone);
-  save();
-  render();
-}
+  function getTaskList(pageObj) {
+    return pageObj.isCover ? COVER_TASKS : MANGA_TASKS;
+  }
 
-function render() {
-  document.getElementById("pageCountInput").value = pages.length;
+  function setPageCount() {
+    const count = parseInt(document.getElementById("pageCountInput").value, 10);
+    if (isNaN(count) || count < 1) return;
+    if (count > pages.length) {
+      const extra = Array.from({ length: count - pages.length }, () => ({
+        isCover: false,
+        tasks: new Array(MANGA_TASKS.length).fill(false)
+      }));
+      pages = pages.concat(extra);
+    } else {
+      pages = pages.slice(0, count);
+    }
+    save();
+    render();
+  }
 
-  const grid = document.getElementById("pageGrid");
-  grid.innerHTML = "";
+  // 全ページの進捗をリセットする処理
+  function resetAllProgress() {
+    if (!confirm("すべてのページの完了チェックを解除して未完了に戻しますか？")) {
+      return;
+    }
+    pages.forEach(pageObj => {
+      pageObj.tasks = new Array(getTaskList(pageObj).length).fill(false);
+    });
+    save();
+    render();
+  }
 
-  let completedPages = 0;
-  let totalDoneTasks = 0;
-  const totalAllTasks = pages.length * TASKS.length;
+  // 1P目の表紙モード切り替え
+  function toggleCoverMode(pageIdx) {
+    const pageObj = pages[pageIdx];
+    pageObj.isCover = !pageObj.isCover;
+    const targetTasks = getTaskList(pageObj);
+    pageObj.tasks = new Array(targetTasks.length).fill(false);
+    save();
+    render();
+  }
 
-  pages.forEach((taskStates, pageIdx) => {
-    while (taskStates.length < TASKS.length) taskStates.push(false);
-    if (taskStates.length > TASKS.length) taskStates.length = TASKS.length;
+  function toggleTask(pageIdx, taskIdx) {
+    pages[pageIdx].tasks[taskIdx] = !pages[pageIdx].tasks[taskIdx];
+    save();
+    render();
+  }
 
-    const doneCount = taskStates.filter(Boolean).length;
-    const isPageComplete = (doneCount === TASKS.length);
-    if (isPageComplete) completedPages++;
-    totalDoneTasks += doneCount;
+  function toggleAllTasks(pageIdx) {
+    const pageObj = pages[pageIdx];
+    const allDone = pageObj.tasks.every(Boolean);
+    pageObj.tasks = new Array(getTaskList(pageObj).length).fill(!allDone);
+    save();
+    render();
+  }
 
-    const pagePercent = Math.round((doneCount / TASKS.length) * 100);
+  function render() {
+    document.getElementById("pageCountInput").value = pages.length;
+    const grid = document.getElementById("pageGrid");
+    grid.innerHTML = "";
 
-    const card = document.createElement("div");
-    card.className = "page-card" + (isPageComplete ? " completed" : "");
+    let completedPages = 0;
+    let totalDoneTasks = 0;
+    let totalAllTasks = 0;
 
-    const tasksHtml = TASKS.map((task, taskIdx) => {
-      const checked = taskStates[taskIdx];
-      return `
-        <label class="task-item ${checked ? "done" : ""}">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTask(${pageIdx}, ${taskIdx})" style="accent-color:${task.color}">
-          <div class="color-tag" style="background:${task.color}"></div>
-          <span>${task.name}</span>
-        </label>
+    pages.forEach((pageObj, pageIdx) => {
+      const currentTasks = getTaskList(pageObj);
+      
+      while (pageObj.tasks.length < currentTasks.length) pageObj.tasks.push(false);
+      if (pageObj.tasks.length > currentTasks.length) pageObj.tasks.length = currentTasks.length;
+
+      const doneCount = pageObj.tasks.filter(Boolean).length;
+      const isPageComplete = (doneCount === currentTasks.length);
+      if (isPageComplete) completedPages++;
+
+      totalDoneTasks += doneCount;
+      totalAllTasks += currentTasks.length;
+
+      const pagePercent = Math.round((doneCount / currentTasks.length) * 100);
+
+      const card = document.createElement("div");
+      card.className = "page-card" 
+        + (pageObj.isCover ? " cover-mode" : "") 
+        + (isPageComplete ? " completed" : "");
+
+      const tasksHtml = currentTasks.map((task, taskIdx) => {
+        const checked = pageObj.tasks[taskIdx];
+        return `
+          <label class="task-item ${checked ? "done" : ""}">
+            <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleTask(${pageIdx}, ${taskIdx})" style="accent-color:${task.color}">
+            <div class="color-tag" style="background:${task.color}"></div>
+            <span>${task.name}</span>
+          </label>
+        `;
+      }).join("");
+
+      const coverBtnHtml = pageIdx === 0 
+        ? `<button class="cover-toggle-btn ${pageObj.isCover ? 'active' : ''}" onclick="toggleCoverMode(${pageIdx})">${pageObj.isCover ? '表紙モード' : '漫画モード'}</button>` 
+        : "";
+
+      const pageLabel = (pageIdx === 0 && pageObj.isCover) ? "1 P (表紙)" : `${pageIdx + 1} P`;
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div class="header-left">
+            <span class="page-num">${pageLabel}</span>
+            ${coverBtnHtml}
+          </div>
+          <span class="page-progress">${isPageComplete ? "✔ 完了" : `${doneCount} / ${currentTasks.length}`}</span>
+        </div>
+        <div class="mini-bar-bg">
+          <div class="mini-bar-fill" style="width:${pagePercent}%"></div>
+        </div>
+        <div class="task-list">
+          ${tasksHtml}
+        </div>
+        <button class="all-btn" onclick="toggleAllTasks(${pageIdx})">
+          ${isPageComplete ? "すべて解除" : "すべて完了にする"}
+        </button>
       `;
-    }).join("");
+      grid.appendChild(card);
+    });
 
-    card.innerHTML = `
-      <div class="card-header">
-        <span class="page-num">${pageIdx + 1} P</span>
-        <span class="page-progress">${isPageComplete ? "✔ 完了" : `${doneCount} / ${TASKS.length}`}</span>
-      </div>
-      <div class="mini-bar-bg">
-        <div class="mini-bar-fill" style="width:${pagePercent}%"></div>
-      </div>
-      <div class="task-list">
-        ${tasksHtml}
-      </div>
-      <button class="all-btn" onclick="toggleAllTasks(${pageIdx})">
-        ${isPageComplete ? "すべて解除" : "すべて完了にする"}
-      </button>
-    `;
+    document.getElementById("doneCount").textContent = completedPages;
+    document.getElementById("totalCount").textContent = pages.length;
+    const percent = totalAllTasks > 0 ? Math.round((totalDoneTasks / totalAllTasks) * 100) : 0;
+    document.getElementById("totalPercent").textContent = percent;
+  }
 
-    grid.appendChild(card);
-  });
-
-  // 全体集計の更新
-  document.getElementById("doneCount").textContent = completedPages;
-  document.getElementById("totalCount").textContent = pages.length;
-  const percent = totalAllTasks > 0 ? Math.round((totalDoneTasks / totalAllTasks) * 100) : 0;
-  document.getElementById("totalPercent").textContent = percent;
-}
-
-render();
+  render();
 </script>
 </body>
 </html>
